@@ -1,5 +1,6 @@
 package com.example.coursemanagentsystem.controllers;
 
+import com.example.coursemanagentsystem.dto.ApiResponse;
 import com.example.coursemanagentsystem.models.Instructor;
 import com.example.coursemanagentsystem.services.InstructorService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,34 +29,45 @@ public class InstructorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Instructor>> getAllInstructors() {
-        return ResponseEntity.ok(instructorService.getAllInstructors());
+    public ResponseEntity<ApiResponse<List<Instructor>>> getAllInstructors() {
+        List<Instructor> instructors = instructorService.getAllInstructors();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Fetched instructors successfully", instructors));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Instructor> getInstructorById(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Instructor>> getInstructorById(@PathVariable int id) {
         Instructor instructor = instructorService.getInstructorById(id);
-        if (instructor == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(instructor);
+        if (instructor == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Fetched instructor successfully", instructor));
     }
 
     @PostMapping
-    public ResponseEntity<Instructor> createInstructor(@RequestBody Instructor instructor) {
+    public ResponseEntity<ApiResponse<Instructor>> createInstructor(@RequestBody Instructor instructor) {
         Instructor created = instructorService.createInstructor(instructor);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Instructor created successfully", created));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Instructor> updateInstructor(@PathVariable int id, @RequestBody Instructor instructor) {
+    public ResponseEntity<ApiResponse<Instructor>> updateInstructor(@PathVariable int id, @RequestBody Instructor instructor) {
         Instructor updated = instructorService.updateInstructor(id, instructor);
-        if (updated == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(updated);
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Instructor updated successfully", updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Instructor> deleteInstructorById(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Instructor>> deleteInstructorById(@PathVariable int id) {
         Instructor deleted = instructorService.deleteInstructorById(id);
-        if (deleted == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(deleted);
+        if (deleted == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Instructor not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Instructor deleted successfully", deleted));
     }
 }

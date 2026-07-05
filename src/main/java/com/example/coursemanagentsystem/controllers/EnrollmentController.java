@@ -1,5 +1,6 @@
 package com.example.coursemanagentsystem.controllers;
 
+import com.example.coursemanagentsystem.dto.ApiResponse;
 import com.example.coursemanagentsystem.models.Enrollment;
 import com.example.coursemanagentsystem.services.EnrollmentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,34 +29,45 @@ public class EnrollmentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Enrollment>> getAllEnrollments() {
-        return ResponseEntity.ok(enrollmentService.getAllEnrollments());
+    public ResponseEntity<ApiResponse<List<Enrollment>>> getAllEnrollments() {
+        List<Enrollment> enrollments = enrollmentService.getAllEnrollments();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Fetched enrollments successfully", enrollments));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Enrollment> getEnrollmentById(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Enrollment>> getEnrollmentById(@PathVariable int id) {
         Enrollment enrollment = enrollmentService.getEnrollmentById(id);
-        if (enrollment == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(enrollment);
+        if (enrollment == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Enrollment not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Fetched enrollment successfully", enrollment));
     }
 
     @PostMapping
-    public ResponseEntity<Enrollment> createEnrollment(@RequestBody Enrollment enrollment) {
+    public ResponseEntity<ApiResponse<Enrollment>> createEnrollment(@RequestBody Enrollment enrollment) {
         Enrollment created = enrollmentService.createEnrollment(enrollment);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Enrollment created successfully", created));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Enrollment> updateEnrollment(@PathVariable int id, @RequestBody Enrollment enrollment) {
+    public ResponseEntity<ApiResponse<Enrollment>> updateEnrollment(@PathVariable int id, @RequestBody Enrollment enrollment) {
         Enrollment updated = enrollmentService.updateEnrollment(id, enrollment);
-        if (updated == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(updated);
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Enrollment not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Enrollment updated successfully", updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Enrollment> deleteEnrollmentById(@PathVariable int id) {
+    public ResponseEntity<ApiResponse<Enrollment>> deleteEnrollmentById(@PathVariable int id) {
         Enrollment deleted = enrollmentService.deleteEnrollmentById(id);
-        if (deleted == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(deleted);
+        if (deleted == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Enrollment not found", null));
+        }
+        return ResponseEntity.ok(new ApiResponse<>(true, "Enrollment deleted successfully", deleted));
     }
 }
